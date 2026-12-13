@@ -1,11 +1,27 @@
 {
   "version": 1,
-  "url": "https://avatars.localhost/",
+  "url": "https://foobar.localhost/",
   "viewports": [
-    { "width": 390, "height": 844 },
-    { "width": 768, "height": 1024 },
-    { "width": 1280, "height": 900 },
-    { "width": 1440, "height": 900 }
+    {
+      "width": 390,
+      "height": 844
+    },
+    {
+      "width": 768,
+      "height": 1024
+    },
+    {
+      "width": 1280,
+      "height": 900
+    },
+    {
+      "width": 240,
+      "height": 320
+    },
+    {
+      "width": 320,
+      "height": 240
+    }
   ],
   "scale": "fit"
 }

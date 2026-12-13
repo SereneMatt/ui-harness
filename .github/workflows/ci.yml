@@ -11,6 +11,9 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   test:
+    env:
+      # macOS trusts the CA without a dialog only as root, which Portless uses below port 1024.
+      UI_HARNESS_TEST_PROXY_PORT: ${{ startsWith(matrix.os, 'macos') && '443' || '8443' }}
     strategy:
       fail-fast: false
       matrix:
@@ -29,6 +32,9 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Read Playwright version
+        id: playwright-version
+        run: echo "version=$(node -p "require('./package.json').devDependencies.playwright")" >> "$GITHUB_OUTPUT"
       - name: Cache Playwright browsers
         id: playwright-cache
         uses: actions/cache@v4
@@ -36,7 +42,7 @@ jobs:
           path: |
             ~/.cache/ms-playwright
             ~/Library/Caches/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          key: playwright-${{ runner.os }}-${{ steps.playwright-version.outputs.version }}
       - if: steps.playwright-cache.outputs.cache-hit != 'true'
         run: pnpm exec playwright install --with-deps chromium
       - if: steps.playwright-cache.outputs.cache-hit == 'true' && runner.os == 'Linux'
@@ -44,7 +50,7 @@ jobs:
       # Build once; tsc also fails the build on type errors, so no separate typecheck step.
       - run: pnpm build
       - name: Set up the HTTPS proxy
-        run: node dist/cli.js setup
+        run: node dist/cli.js setup --proxy-port "$UI_HARNESS_TEST_PROXY_PORT"
         env:
-          PORTLESS_SYNC_HOSTS: "0"
+          PORTLESS_SYNC_HOSTS: '0'
       - run: node --test test/*.test.js

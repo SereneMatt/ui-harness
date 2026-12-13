@@ -4,7 +4,5 @@
     "rootDir": "examples/avatars",
     "outDir": ".example-build"
   },
-  "include": [
-    "examples/avatars/server.ts"
-  ]
+  "include": ["examples/avatars/server.ts"]
 }
