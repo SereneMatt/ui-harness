@@ -6,18 +6,30 @@ const port = Number(process.env.PORT);
 if (origin.protocol !== 'https:' || origin.port || !Number.isInteger(port) || port < 1 || port > 65535) {
   throw new Error('Run pnpm example to start the demo through Portless.');
 }
-const html = await readFile(new URL('../examples/avatars/index.html', import.meta.url));
+const routes = [
+  ['/', 'index.html', 'text/html; charset=utf-8'],
+  ['/style.css', 'style.css', 'text/css; charset=utf-8']
+];
+const files = new Map(
+  await Promise.all(
+    routes.map(async ([path, file, type]) => {
+      const body = await readFile(new URL(`../examples/avatars/${file}`, import.meta.url));
+      return [path, { type, body }] as const;
+    })
+  )
+);
 const server = createServer((request, response) => {
   if (request.headers.host !== origin.host) {
     response.writeHead(403).end('Use the example URL printed below.');
     return;
   }
-  if (request.method !== 'GET' || request.url !== '/') {
+  const file = request.method === 'GET' ? files.get(request.url ?? '') : undefined;
+  if (!file) {
     response.writeHead(404).end('Not found');
     return;
   }
-  response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
-  response.end(html);
+  response.writeHead(200, { 'Content-Type': file.type, 'Cache-Control': 'no-store' });
+  response.end(file.body);
 });
 server.listen(port, '127.0.0.1', () => console.log(`Animal avatars: ${origin.origin}`));
 process.once('SIGINT', () => server.close());
