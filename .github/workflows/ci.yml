@@ -11,6 +11,9 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   test:
+    env:
+      # macOS trusts the CA without a dialog only as root, which Portless uses below port 1024.
+      UI_HARNESS_TEST_PROXY_PORT: ${{ startsWith(matrix.os, 'macos') && '443' || '8443' }}
     strategy:
       fail-fast: false
       matrix:
@@ -47,7 +50,7 @@ jobs:
       # Build once; tsc also fails the build on type errors, so no separate typecheck step.
       - run: pnpm build
       - name: Set up the HTTPS proxy
-        run: node dist/cli.js setup
+        run: node dist/cli.js setup --proxy-port "$UI_HARNESS_TEST_PROXY_PORT"
         env:
           PORTLESS_SYNC_HOSTS: '0'
       - run: node --test test/*.test.js
