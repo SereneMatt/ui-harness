@@ -5,7 +5,7 @@ side by side. One screenshot of the workspace shows the layout at every viewport
 so an agent does not resize, reload, and capture once per size. Agents use their
 existing browser tools; no agent skill installation is required.
 
-![The avatars example in UI harness at five viewports from 390 to 1280 pixels wide](docs/images/avatars-example.png)
+![The avatars example in UI harness at five viewports from 390 to 1280 pixels wide](docs/images/Example_viewports.png)
 
 ## Install
 
