@@ -134,7 +134,7 @@ async function harnessRun(browser, dir, origin, variant, contextOptions = {}) {
 async function startPortlessHarness(url = targetUrl, name = 'harness.uibench', flags = []) {
   const configDir = await mkdtemp(join(tmpdir(), 'ui-harness-bench-'));
   const start = performance.now();
-  const child = spawn(process.execPath, [join(root, 'dist/cli.js'), url, '--name', name, '--no-open', ...flags,
+  const child = spawn(process.execPath, [join(root, 'dist/cli.js'), url, '--portless', '--name', name, '--no-open', ...flags,
     '--config', join(configDir, 'ui-harness.config.json')], { env: { ...process.env, PORTLESS_SYNC_HOSTS: '0' }, stdio: ['ignore', 'pipe', 'pipe'] });
   let output = '';
   const origin = await new Promise((done, fail) => {

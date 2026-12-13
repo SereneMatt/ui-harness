@@ -21,7 +21,7 @@ test('workspace names are stable and isolate projects with the same directory na
 });
 
 test('a portless child accepts the selected HTTPS proxy port and a valid internal listener', () => {
-  assert.deepEqual(portlessConnection({ PORT: '4567', PORTLESS_URL: 'https://harness.myapp.localhost' }), {
+  assert.deepEqual(portlessConnection({ PORT: '4567', PORTLESS_PORT: '443', PORTLESS_URL: 'https://harness.myapp.localhost' }), {
     port: 4567, publicOrigin: 'https://harness.myapp.localhost',
   });
   assert.deepEqual(portlessConnection({ PORT: '4567', PORTLESS_PORT: '8443', PORTLESS_URL: 'https://harness.myapp.localhost:8443' }), {
@@ -32,18 +32,18 @@ test('a portless child accepts the selected HTTPS proxy port and a valid interna
     assert.throws(() => portlessConnection({ PORT: '4567', PORTLESS_URL: url }), /portless HTTPS/);
   }
   for (const port of [undefined, '0', '-1', '65536', '1.5', 'abc']) {
-    assert.throws(() => portlessConnection({ PORT: port, PORTLESS_URL: 'https://harness.localhost' }), /internal listener/);
+    assert.throws(() => portlessConnection({ PORT: port, PORTLESS_URL: 'https://harness.localhost:8443' }), /internal listener/);
   }
 });
 
 test('CLI rejects direct-port flags and malformed child environments before opening a listener', () => {
-  for (const args of [['--port', '4317'], ['--origin', 'http://localhost:4317']]) {
+  for (const args of [['--origin', 'http://localhost:4317']]) {
     const result = spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8' });
     assert.equal(result.status, 1);
     assert.match(result.stderr, /Unknown option/);
   }
   for (const origin of ['', 'http://harness.localhost', 'https://harness.localhost:1355']) {
-    const result = spawnSync(process.execPath, [cli, 'https://myapp.localhost', '--no-open'], {
+    const result = spawnSync(process.execPath, [cli, 'https://myapp.localhost', '--portless', '--no-open'], {
       encoding: 'utf8', env: { ...process.env, UI_HARNESS_PORTLESS_CHILD: '1', PORTLESS_URL: origin, PORT: '4567' },
     });
     assert.equal(result.status, 1);
@@ -79,7 +79,7 @@ test('workspace launch reports missing setup without invoking sudo', { timeout: 
   await new Promise(resolve => listener.close(resolve));
   await writeFile(join(directory, 'ui-harness.port'), String(port));
   for (const flags of [['--proxy-port', String(port)], []]) {
-    const result = await runCli(['https://myapp.localhost', ...flags, '--no-open'], {
+    const result = await runCli(['https://myapp.localhost', '--portless', ...flags, '--no-open'], {
       PORTLESS_STATE_DIR: directory, PORTLESS_PORT: undefined, PATH: `${directory}:${process.env.PATH}`,
     });
     assert.equal(result.status, 1);
@@ -94,7 +94,7 @@ test('setup and launch preserve an unrelated server and report a usable alternat
   await new Promise(resolve => listener.listen(0, '127.0.0.1', resolve));
   t.after(() => new Promise(resolve => listener.close(resolve)));
   const port = String(listener.address().port);
-  for (const args of [['setup'], ['https://myapp.localhost', '--no-open']]) {
+  for (const args of [['setup'], ['https://myapp.localhost', '--portless', '--no-open']]) {
     const result = await runCli([...args, '--proxy-port', port]);
     assert.equal(result.status, 1);
     assert.match(result.stderr, /occupied by another server/);
@@ -112,16 +112,16 @@ test('invalid proxy ports fail before setup or launch', async () => {
 });
 
 
-test('proxy port selection prefers flags, then environment, then saved setup, then 443', async t => {
+test('proxy port selection prefers flags, then environment, then saved setup, then 8443', async t => {
   const directory = await mkdtemp(join(tmpdir(), 'harness-port-selection-'));
   t.after(() => rm(directory, { recursive: true, force: true }));
   const env = { PORTLESS_STATE_DIR: directory };
-  assert.equal(await selectedProxyPort(undefined, env), 443);
-  await writeFile(join(directory, 'ui-harness.port'), '8443\n');
   assert.equal(await selectedProxyPort(undefined, env), 8443);
+  await writeFile(join(directory, 'ui-harness.port'), '443\n');
+  assert.equal(await selectedProxyPort(undefined, env), 443);
   assert.equal(await selectedProxyPort(undefined, { ...env, PORTLESS_PORT: '9443' }), 9443);
   assert.equal(await selectedProxyPort('10443', { ...env, PORTLESS_PORT: '9443' }), 10443);
-  assert.equal(await readFile(join(directory, 'ui-harness.port'), 'utf8'), '8443\n');
+  assert.equal(await readFile(join(directory, 'ui-harness.port'), 'utf8'), '443\n');
   await writeFile(join(directory, 'ui-harness.port'), 'invalid');
   await assert.rejects(selectedProxyPort(undefined, env), /Saved proxy port is invalid/);
   assert.equal(await selectedProxyPort('8443', env), 8443);

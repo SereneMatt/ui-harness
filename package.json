@@ -47,7 +47,7 @@
     "typecheck": "tsrs -p tsconfig.json --noEmit && tsrs -p tsconfig.browser.json --noEmit",
     "prepack": "pnpm build",
     "example": "tsrs -p tsconfig.example.json && PORTLESS=1 PORTLESS_HTTPS=1 PORTLESS_PORT=443 portless avatars node .example-build/server.js",
-    "example:harness": "pnpm start --config examples/avatars/ui-harness.config.json --name harness.avatars",
+    "example:harness": "pnpm start --config examples/avatars/ui-harness.config.json",
     "bench:inspect": "pnpm build && node bench/inspect.js"
   },
   "devDependencies": {

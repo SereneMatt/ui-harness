@@ -47,15 +47,34 @@ permissions can affect framed pages.
 
 ## Workspace URL
 
+By default the workspace serves plain HTTP at `http://localhost:<port>`, listening
+on `127.0.0.1` and `::1` only. The port is derived from the settings-file path, so
+it stays the same across launches; when it is busy, the CLI picks a free port.
+`--port PORT` chooses the port and fails if it is busy. Requests for any other
+host, such as `127.0.0.1:<port>`, are rejected; use the printed URL.
+
+Browsers treat `localhost` as a secure context and keep `Secure` cookies over
+HTTP. A `localhost` workspace is same-site with an `http://localhost` target, so
+its `SameSite=Lax` cookies work in previews. An HTTPS target is cross-site to the
+HTTP workspace in Chromium, which drops its `Lax` cookies; use same-origin mode.
+
+When `--portless` is absent and a Portless proxy on port 443 has left state behind
+(`proxy.port` in `~/.portless`, or in `PORTLESS_STATE_DIR`), as 0.2.x setup did,
+the CLI prints a one-line hint to stderr. It never switches to Portless on its own.
+
+## Portless HTTPS
+
+`--portless` serves the workspace at a named HTTPS URL through the Portless proxy.
 First-run setup
 may require administrator authentication; `ui-harness setup` prepares the proxy
 and certificate trust for unattended use. Workspace launch requires the proxy
-already running and never invokes setup. For a busy 443, use
-`ui-harness setup --proxy-port 8443` once. Setup saves the selected port in
+already running and never invokes setup. The default proxy port is 8443 because
+binding 443 requires administrator rights; for 443 or another port, use
+`ui-harness setup --proxy-port PORT` once. Setup saves the selected port in
 `~/.portless/ui-harness.port`; later launches and `hosts sync` reuse it.
 With `PORTLESS_STATE_DIR`, the saved choice stays inside that directory.
 The selection order is `--proxy-port`, `PORTLESS_PORT`, the saved setup port,
-then 443. Successful setup replaces the saved choice; a launch override does
+then 8443. Successful setup replaces the saved choice; a launch override does
 not change it. A stopped proxy produces a setup command for the saved port.
 
 Linux setup installs each proxy CA under a distinct fingerprint, preserving trust
@@ -69,7 +88,7 @@ administrator authentication to update `/etc/hosts`, particularly when the proxy
 workspace launches never request administrator authentication.
 
 The default workspace name is derived from the settings-file path. Use
-`--name harness.myapp` for `https://harness.myapp.localhost`. Concurrent workspaces
+`--name harness.myapp` for `https://harness.myapp.localhost:8443`. Concurrent workspaces
 need distinct names. Closing the CLI removes its route, while the shared proxy
 continues running.
 

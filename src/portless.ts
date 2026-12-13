@@ -23,7 +23,9 @@ export function workspaceName(configPath: string, name?: string): string {
 }
 
 export function proxyPort(value: string | undefined): number {
-  if (value === undefined) return 443;
+  if (value === undefined) {
+    return 8443;
+  }
   if (!/^[0-9]+$/.test(value) || Number(value) < 1 || Number(value) > 65535) {
     throw new Error('Proxy port must be a whole number between 1 and 65535.');
   }
@@ -41,7 +43,9 @@ export async function selectedProxyPort(value: string | undefined, env: NodeJS.P
   try {
     saved = await readFile(savedProxyPortPath(env), 'utf8');
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return 443;
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+      return proxyPort(undefined);
+    }
     throw error;
   }
   try {

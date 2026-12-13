@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { request } from 'node:https';
 import { setTimeout as delay } from 'node:timers/promises';
 
-const proxyPort = process.env.UI_HARNESS_TEST_PROXY_PORT || '443';
+const proxyPort = process.env.UI_HARNESS_TEST_PROXY_PORT || '8443';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const manifest = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
 
@@ -46,7 +46,9 @@ test('packed CLI runs outside the checkout, serves assets, saves settings, and s
   // Exercise the same package runner used by pnpx, without a registry publication.
   assert.equal(run('pnpm', [`--package=${tarball}`, 'dlx', 'ui-harness', '--version']).trim(), manifest.version);
 
-  const ca = await readFile(process.env.NODE_EXTRA_CA_CERTS || join(process.env.PORTLESS_STATE_DIR || join(homedir(), '.portless'), 'ca.pem'));
+  const stateDirectory = process.env.PORTLESS_STATE_DIR
+    || (proxyPort === '443' ? join(homedir(), '.portless') : join(homedir(), '.portless', `ui-harness-${proxyPort}`));
+  const ca = await readFile(process.env.NODE_EXTRA_CA_CERTS || join(stateDirectory, 'ca.pem'));
   const name = `harness.${directory.split('/').at(-1).toLowerCase()}`;
   const fetchWorkspace = (url, options = {}) => new Promise((resolve, reject) => {
     const parsed = new URL(url);
@@ -74,7 +76,7 @@ test('packed CLI runs outside the checkout, serves assets, saves settings, and s
     delete env.UI_HARNESS_PORTLESS_CHILD;
     env.PORTLESS_SYNC_HOSTS = '0';
     env.PATH = `${directory}:${env.PATH}`;
-    const child = spawn(cli, [...args, '--name', workspace, '--no-open'], {
+    const child = spawn(cli, [...args, '--portless', '--name', workspace, '--no-open'], {
       cwd: directory, env, stdio: ['ignore', 'pipe', 'pipe'],
     });
     const exited = new Promise((resolve, reject) => {
