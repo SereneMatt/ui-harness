@@ -37,23 +37,24 @@
     "THIRD_PARTY_NOTICES"
   ],
   "scripts": {
+    "build": "tsrs -p tsconfig.json && tsrs -p tsconfig.browser.json",
+    "catalog:update": "node scripts/update-catalog.ts",
+    "example": "tsrs -p tsconfig.example.json && PORTLESS=1 PORTLESS_HTTPS=1 PORTLESS_PORT=443 portless foobar node .example-build/server.js",
+    "example:harness": "pnpm start --config examples/avatars/ui-harness.config.json",
+    "format:fix": "oxfmt --write .",
+    "prepack": "pnpm build",
     "start": "pnpm build && node dist/cli.js",
     "test": "pnpm build && node --test test/*.test.js",
-    "catalog:update": "node scripts/update-catalog.js",
     "test:package": "pnpm build && node --test test/packed-cli.test.js",
     "test:unit": "pnpm build && node --test test/server.test.js test/portless.test.js",
     "test:browser": "pnpm build && node --test test/browser.test.js",
-    "build": "tsrs -p tsconfig.json && tsrs -p tsconfig.browser.json",
-    "typecheck": "tsrs -p tsconfig.json --noEmit && tsrs -p tsconfig.browser.json --noEmit",
-    "prepack": "pnpm build",
-    "example": "tsrs -p tsconfig.example.json && PORTLESS=1 PORTLESS_HTTPS=1 PORTLESS_PORT=443 portless avatars node .example-build/server.js",
-    "example:harness": "pnpm start --config examples/avatars/ui-harness.config.json",
-    "bench:inspect": "pnpm build && node bench/inspect.js"
+    "typecheck": "tsrs -p tsconfig.json --noEmit && tsrs -p tsconfig.browser.json --noEmit && tsrs -p tsconfig.scripts.json"
   },
   "devDependencies": {
-    "@types/node": "24.19.2",
-    "playwright": "1.64.0",
-    "tsrs": "0.20.1-ts7.1.0-beta"
+    "@types/node": "26.6.12",
+    "oxfmt": "0.82.0",
+    "playwright": "1.66.0",
+    "tsrs": "7.1.0-rc.4"
   },
   "packageManager": "pnpm@12.14.0",
   "repository": {

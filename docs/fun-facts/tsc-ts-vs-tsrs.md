@@ -11,12 +11,12 @@ Both compilers emit byte-identical `dist/` output (6 files) for this repo.
 
 Each row runs both projects (`tsconfig.json` and `tsconfig.browser.json`) in sequence. Each tool got 1 warm-up run and then 10 timed runs. `dist/` was deleted before every run. Times are wall-clock milliseconds.
 
-| Task | Tool | Average | Median | Min | Max |
-| --- | --- | --- | --- | --- | --- |
-| Typecheck (`--noEmit`) | tsc-ts 0.0.4 | 371.2495023999999 | 363.0590545 | 347.103682 | 398.902071 |
-| Typecheck (`--noEmit`) | tsrs 0.20.1 | 333.775934 | 333.3132515 | 316.915108 | 350.152778 |
-| Build (emit) | tsc-ts 0.0.4 | 364.16347170000006 | 362.3409395 | 347.168086 | 381.639793 |
-| Build (emit) | tsrs 0.20.1 | 342.82560409999996 | 341.2161155 | 324.086915 | 368.317458 |
+| Task                   | Tool         | Average            | Median      | Min        | Max        |
+| ---------------------- | ------------ | ------------------ | ----------- | ---------- | ---------- |
+| Typecheck (`--noEmit`) | tsc-ts 0.0.4 | 371.2495023999999  | 363.0590545 | 347.103682 | 398.902071 |
+| Typecheck (`--noEmit`) | tsrs 0.20.1  | 333.775934         | 333.3132515 | 316.915108 | 350.152778 |
+| Build (emit)           | tsc-ts 0.0.4 | 364.16347170000006 | 362.3409395 | 347.168086 | 381.639793 |
+| Build (emit)           | tsrs 0.20.1  | 342.82560409999996 | 341.2161155 | 324.086915 | 368.317458 |
 
 On average, tsrs was 37.47356839999992 ms faster for typecheck and 21.337867600000095 ms faster for build.
 

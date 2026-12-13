@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 
-const origin = new URL(process.env.PORTLESS_URL ?? 'https://avatars.localhost');
+const origin = new URL(process.env.PORTLESS_URL ?? 'https://foobar.localhost');
 const port = Number(process.env.PORT);
 if (origin.protocol !== 'https:' || origin.port || !Number.isInteger(port) || port < 1 || port > 65535) {
   throw new Error('Run pnpm example to start the demo through Portless.');
@@ -31,6 +31,6 @@ const server = createServer((request, response) => {
   response.writeHead(200, { 'Content-Type': file.type, 'Cache-Control': 'no-store' });
   response.end(file.body);
 });
-server.listen(port, '127.0.0.1', () => console.log(`Animal avatars: ${origin.origin}`));
+server.listen(port, '127.0.0.1', () => console.log(`Example: ${origin.origin}`));
 process.once('SIGINT', () => server.close());
 process.once('SIGTERM', () => server.close());

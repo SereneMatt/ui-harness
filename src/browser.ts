@@ -1,4 +1,11 @@
-import { defaultViewports, normalizeUrl, parseViewport, viewportKey, type Viewport, type WorkspaceSettings } from './settings.js';
+import {
+  defaultViewports,
+  normalizeUrl,
+  parseViewport,
+  viewportKey,
+  type Viewport,
+  type WorkspaceSettings
+} from './settings.ts';
 
 interface WorkspaceResponse {
   settings: WorkspaceSettings;
@@ -25,16 +32,20 @@ const message = (text: string, error = false) => {
 try {
   const response = await fetch('api/workspace');
   if (!response.ok) throw new Error('Could not load this workspace. Restart the CLI and refresh.');
-  const { settings, catalog, token, configPath, proxyOrigin } = await response.json() as WorkspaceResponse;
+  const { settings, catalog, token, configPath, proxyOrigin } = (await response.json()) as WorkspaceResponse;
   // Same-origin mode: load target URLs through this origin so previews share it with the workspace.
   const previewUrl = (url: string) => {
     const parsed = new URL(url);
-    return proxyOrigin && parsed.origin === proxyOrigin ? `${location.origin}${parsed.pathname}${parsed.search}${parsed.hash}` : url;
+    return proxyOrigin && parsed.origin === proxyOrigin
+      ? `${location.origin}${parsed.pathname}${parsed.search}${parsed.hash}`
+      : url;
   };
   const state = structuredClone(settings);
   let savedSnapshot = JSON.stringify(settings);
   const cards = new Map<string, HTMLElement>();
-  const available = new Map<string, Viewport>([...catalog.viewports, ...defaultViewports, ...state.viewports].map(size => [viewportKey(size), size]));
+  const available = new Map<string, Viewport>(
+    [...catalog.viewports, ...defaultViewports, ...state.viewports].map((size) => [viewportKey(size), size])
+  );
   const catalogKeys = new Set(catalog.viewports.map(viewportKey));
   $<HTMLInputElement>('#target-url').value = state.url;
   $<HTMLSelectElement>('#scale').value = String(state.scale);
@@ -46,7 +57,8 @@ try {
   $('#catalog-info').textContent = `${catalog.viewports.length} unique sizes · ${catalog.revision.slice(0, 7)}`;
   $<HTMLButtonElement>('#save').title = `Save to ${configPath}`;
   $('#workspace-origin').textContent = proxyOrigin
-    ? `Workspace origin: ${location.origin} · same-origin previews of ${proxyOrigin}` : `Workspace origin: ${location.origin}`;
+    ? `Workspace origin: ${location.origin} · same-origin previews of ${proxyOrigin}`
+    : `Workspace origin: ${location.origin}`;
 
   function changed() {
     $('#save-state').textContent = JSON.stringify(state) === savedSnapshot ? 'Settings unchanged' : 'Unsaved changes';
@@ -59,7 +71,7 @@ try {
     $('.preview-meta', card).textContent = `${Math.round(scale * 100)}% display · CSS pixels`;
   }
 
-  const resizeObserver = new ResizeObserver(entries => {
+  const resizeObserver = new ResizeObserver((entries) => {
     for (const { target } of entries) {
       if (!(target instanceof HTMLElement)) continue;
       const size = available.get(target.dataset.viewport ?? '');
@@ -80,12 +92,12 @@ try {
   function selectSize(size: Viewport, selected: boolean) {
     const key = viewportKey(size);
     if (selected) {
-      if (state.viewports.some(item => viewportKey(item) === key)) return;
+      if (state.viewports.some((item) => viewportKey(item) === key)) return;
       if (state.viewports.length >= 128) return message('Select at most 128 viewports.', true);
       state.viewports.push(size);
     } else {
       if (state.viewports.length === 1) return message('Keep at least one viewport open.', true);
-      state.viewports = state.viewports.filter(item => viewportKey(item) !== key);
+      state.viewports = state.viewports.filter((item) => viewportKey(item) !== key);
     }
     message('');
     renderPreviews();
@@ -104,7 +116,9 @@ try {
     for (const size of state.viewports) {
       const key = viewportKey(size);
       if (cards.has(key)) continue;
-      const card = $<HTMLElement>('.preview-card', $<HTMLTemplateElement>('#preview-template').content).cloneNode(true) as HTMLElement;
+      const card = $<HTMLElement>('.preview-card', $<HTMLTemplateElement>('#preview-template').content).cloneNode(
+        true
+      ) as HTMLElement;
       card.dataset.viewport = key;
       $('h2', card).textContent = `${size.width} × ${size.height}`;
       const frame = $<HTMLIFrameElement>('iframe', card);
@@ -129,7 +143,12 @@ try {
     const filter = $<HTMLInputElement>('#search').value.toLowerCase().replaceAll('×', 'x').replaceAll(/\s/g, '');
     const selected = new Set(state.viewports.map(viewportKey));
     const fragment = document.createDocumentFragment();
-    const sizes = [...available.values()].sort((a, b) => Number(selected.has(viewportKey(b))) - Number(selected.has(viewportKey(a))) || a.width - b.width || a.height - b.height);
+    const sizes = [...available.values()].sort(
+      (a, b) =>
+        Number(selected.has(viewportKey(b))) - Number(selected.has(viewportKey(a))) ||
+        a.width - b.width ||
+        a.height - b.height
+    );
     for (const size of sizes) {
       const key = viewportKey(size);
       if (!key.includes(filter)) continue;
@@ -148,7 +167,7 @@ try {
       label.append(checkbox, text);
       if (!catalogKeys.has(key)) {
         const badge = document.createElement('small');
-        badge.textContent = defaultViewports.some(item => viewportKey(item) === key) ? 'STARTER' : 'CUSTOM';
+        badge.textContent = defaultViewports.some((item) => viewportKey(item) === key) ? 'STARTER' : 'CUSTOM';
         label.append(badge);
       }
       fragment.append(label);
@@ -161,7 +180,7 @@ try {
     $<HTMLAnchorElement>('#open-directly').href = state.url;
   }
 
-  $('#navigate').addEventListener('submit', event => {
+  $('#navigate').addEventListener('submit', (event) => {
     event.preventDefault();
     try {
       state.url = normalizeUrl($<HTMLInputElement>('#target-url').value);
@@ -169,7 +188,9 @@ try {
       resetFrames();
       changed();
       message('Opened the project URL in all previews.');
-    } catch (error) { message(errorMessage(error), true); }
+    } catch (error) {
+      message(errorMessage(error), true);
+    }
   });
   $('#reload').addEventListener('click', () => {
     resetFrames();
@@ -181,7 +202,7 @@ try {
     changed();
   });
   $<HTMLInputElement>('#search').addEventListener('input', renderCatalog);
-  $<HTMLFormElement>('#custom').addEventListener('submit', event => {
+  $<HTMLFormElement>('#custom').addEventListener('submit', (event) => {
     event.preventDefault();
     try {
       const form = new FormData($<HTMLFormElement>('#custom'));
@@ -190,7 +211,9 @@ try {
       selectSize(size, true);
       $<HTMLInputElement>('#search').value = '';
       renderCatalog();
-    } catch (error) { message(errorMessage(error), true); }
+    } catch (error) {
+      message(errorMessage(error), true);
+    }
   });
   $('#defaults').addEventListener('click', () => {
     state.viewports = structuredClone(defaultViewports);
@@ -204,17 +227,24 @@ try {
     const snapshot = JSON.stringify(state);
     try {
       const response = await fetch('api/settings', {
-        method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Harness-Token': token }, body: snapshot,
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Harness-Token': token },
+        body: snapshot
       });
-      const result = await response.json() as { error?: string };
+      const result = (await response.json()) as { error?: string };
       if (!response.ok) throw new Error(result.error ?? 'Could not save workspace settings.');
       savedSnapshot = snapshot;
       changed();
       message(`Settings saved to ${configPath}`);
-    } catch (error) { message(`Could not save: ${errorMessage(error)}`, true); }
-    finally { $<HTMLButtonElement>('#save').disabled = false; }
+    } catch (error) {
+      message(`Could not save: ${errorMessage(error)}`, true);
+    } finally {
+      $<HTMLButtonElement>('#save').disabled = false;
+    }
   });
   $<HTMLAnchorElement>('#open-directly').href = state.url;
   renderPreviews();
   renderCatalog();
-} catch (error) { message(errorMessage(error), true); }
+} catch (error) {
+  message(errorMessage(error), true);
+}

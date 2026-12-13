@@ -14,7 +14,7 @@ export const defaultViewports: Viewport[] = [
   { width: 390, height: 664 },
   { width: 768, height: 1024 },
   { width: 1280, height: 720 },
-  { width: 1440, height: 900 },
+  { width: 1440, height: 900 }
 ];
 
 export function normalizeUrl(input: unknown): string {
@@ -29,7 +29,13 @@ export function normalizeUrl(input: unknown): string {
 
 export function parseViewport(input: unknown): Viewport {
   const value = input as Partial<Viewport> | null;
-  if (!value || ![value.width, value.height].every(dimension => typeof dimension === 'number' && Number.isInteger(dimension) && dimension >= 1 && dimension <= 10000)) {
+  if (
+    !value ||
+    ![value.width, value.height].every(
+      (dimension) =>
+        typeof dimension === 'number' && Number.isInteger(dimension) && dimension >= 1 && dimension <= 10000
+    )
+  ) {
     throw new Error('Viewport width and height must be whole numbers between 1 and 10000.');
   }
   return { width: value.width, height: value.height } as Viewport;
@@ -46,7 +52,8 @@ export function parseSettings(input: unknown): WorkspaceSettings {
     throw new Error('Select between 1 and 128 viewports.');
   }
   const viewports = value.viewports.map(parseViewport);
-  if (new Set(viewports.map(viewportKey)).size !== viewports.length) throw new Error('Each viewport must have unique dimensions.');
+  if (new Set(viewports.map(viewportKey)).size !== viewports.length)
+    throw new Error('Each viewport must have unique dimensions.');
   if (value.scale !== 'fit' && !(typeof value.scale === 'number' && value.scale >= 0.1 && value.scale <= 1)) {
     throw new Error('Scale must be "fit" or a number between 0.1 and 1.');
   }

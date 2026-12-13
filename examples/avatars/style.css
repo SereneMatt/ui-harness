@@ -11,21 +11,10 @@ body {
   margin: 0;
 }
 .site-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 24px;
   max-width: 1600px;
   margin: auto;
   padding: 16px clamp(20px, 4vw, 64px);
   border-bottom: 1px solid #263e321a;
-}
-.brand {
-  font-weight: 700;
-  font-size: 1.125rem;
-  color: inherit;
-  text-decoration: none;
 }
 .site-nav ul {
   display: flex;

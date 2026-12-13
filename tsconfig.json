@@ -8,15 +8,15 @@
     "strict": true,
     "noEmitOnError": true,
     "verbatimModuleSyntax": true,
-    "types": [
-      "node"
-    ],
-    "lib": [
-      "ES2024"
-    ]
+    "rewriteRelativeImportExtensions": true,
+    "types": ["node"],
+    "lib": ["ES2024"]
   },
   "include": [
     "src/cli.ts",
+    "src/help.ts",
+    "src/launch.ts",
+    "src/portless-commands.ts",
     "src/portless.ts",
     "src/proxy.ts",
     "src/server.ts",

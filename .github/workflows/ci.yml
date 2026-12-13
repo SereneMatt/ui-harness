@@ -46,5 +46,5 @@ jobs:
       - name: Set up the HTTPS proxy
         run: node dist/cli.js setup
         env:
-          PORTLESS_SYNC_HOSTS: "0"
+          PORTLESS_SYNC_HOSTS: '0'
       - run: node --test test/*.test.js
